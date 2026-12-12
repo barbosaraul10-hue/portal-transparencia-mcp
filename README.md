@@ -10,6 +10,10 @@ Conector MCP para a [API de dados do Portal da Transparência](https://api.porta
 | `buscar_endpoints` | Acha endpoints por assunto e mostra os parâmetros aceitos |
 | `consultar_api` | Executa qualquer endpoint GET, valida os parâmetros e converte `valor*` de "1.234,56" para número |
 | `consultar_receitas` | Receitas por período (anoInicio/anoFim), órgão e natureza, com valores numéricos, totais e % realizado; lê até 10 páginas |
+| `buscar_orgao` | Acha o código de um órgão pelo nome, no SIAFI e no SIAPE (que usam códigos diferentes) |
+| `consultar_emendas` | Emendas parlamentares por ano e autor, com totais e resumo por autor, função e local |
+| `consultar_contratos` | Contratos de um órgão num período, com total e resumo por fornecedor |
+| `consultar_servidores` | Servidores de um órgão (SIAPE), com resumo por cargo e situação |
 
 Todas são só leitura. A chave vai no cabeçalho `chave-api-dados` e nunca aparece em URLs ou respostas.
 

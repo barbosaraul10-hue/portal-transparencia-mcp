@@ -106,7 +106,7 @@ try {
 
   const { tools } = await cliente.listTools();
   console.log("ferramentas:", tools.map((t) => t.name).join(", "));
-  assert.deepEqual(tools.map((t) => t.name).sort(), ["buscar_endpoints", "consultar_api", "consultar_receitas", "listar_categorias"]);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["buscar_endpoints", "buscar_orgao", "consultar_api", "consultar_contratos", "consultar_emendas", "consultar_receitas", "consultar_servidores", "listar_categorias"]);
   assert.ok(tools.every((t) => t.annotations?.readOnlyHint === true));
 
   const json = async (nome: string, args: Record<string, unknown>) => {
