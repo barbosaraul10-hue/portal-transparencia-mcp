@@ -33,7 +33,7 @@ Implante o `Dockerfile` em qualquer host Node (Render, Railway, Fly.io, Google C
 https://SEU-HOST/mcp/SEU_SEGREDO
 ```
 
-Cloud Run, por exemplo:
+Cloud Run: no Cloud Shell, dentro da pasta do projeto, rode `bash deploy-cloud-run.sh` (pede a chave, gera o segredo e mostra a URL do conector). Ou manualmente:
 
 ```bash
 gcloud run deploy portal-transparencia-mcp --source . --region southamerica-east1 \
