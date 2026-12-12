@@ -15,8 +15,27 @@ if [[ -z "$PROJETO" ]]; then
 fi
 echo "Projeto: $PROJETO | Região: $REGIAO"
 
-if [[ -z "${PORTAL_TRANSPARENCIA_CHAVE:-}" ]]; then
-  read -rsp "Chave da API do Portal da Transparência: " PORTAL_TRANSPARENCIA_CHAVE; echo
+# Mantém só letras e números (remove espaços e restos de colagem).
+PORTAL_TRANSPARENCIA_CHAVE="$(printf '%s' "${PORTAL_TRANSPARENCIA_CHAVE:-}" | tr -cd '[:alnum:]')"
+while [[ ${#PORTAL_TRANSPARENCIA_CHAVE} -lt 20 ]]; do
+  read -rp "Cole a chave da API do Portal da Transparência e aperte Enter: " PORTAL_TRANSPARENCIA_CHAVE
+  PORTAL_TRANSPARENCIA_CHAVE="$(printf '%s' "$PORTAL_TRANSPARENCIA_CHAVE" | tr -cd '[:alnum:]' | sed 's/^200//;s/201$//')"
+  [[ ${#PORTAL_TRANSPARENCIA_CHAVE} -lt 20 ]] && echo "Chave vazia ou incompleta, tente de novo."
+done
+echo "Testando a chave..."
+STATUS="$(curl -s -o /dev/null -w '%{http_code}' -H "chave-api-dados: ${PORTAL_TRANSPARENCIA_CHAVE}" \
+  'https://api.portaldatransparencia.gov.br/api-de-dados/orgaos-siafi?pagina=1&descricao=Educa')"
+if [[ "$STATUS" != "200" ]]; then
+  echo "A API recusou a chave (HTTP $STATUS). Confira a chave e rode o script de novo."; exit 1
+fi
+echo "Chave OK."
+
+if [[ "$(gcloud billing projects describe "$PROJETO" --format='value(billingEnabled)' 2>/dev/null)" != "True" ]]; then
+  echo
+  echo "O projeto $PROJETO está sem faturamento ativo, e o Cloud Run exige isso."
+  echo "Ative aqui e depois rode o script de novo:"
+  echo "  https://console.cloud.google.com/billing/linkedaccount?project=$PROJETO"
+  exit 1
 fi
 SEGREDO="${MCP_SEGREDO_URL:-$(openssl rand -hex 24)}"
 
