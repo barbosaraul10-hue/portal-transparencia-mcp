@@ -14,8 +14,9 @@ const spec = {
         tags: ["Receitas"],
         summary: "Consulta as receitas do Poder Executivo Federal",
         parameters: [
-          { name: "ano", in: "query", required: true, schema: { type: "integer", format: "int32" } },
-          { name: "orgaoSuperior", in: "query", required: false, schema: { type: "string" } },
+          { name: "anoInicio", in: "query", required: true, schema: { type: "integer", format: "int32" } },
+          { name: "anoFim", in: "query", required: true, schema: { type: "integer", format: "int32" } },
+          { name: "orgaoOrcamentario", in: "query", required: false, schema: { type: "string" } },
           { name: "orgao", in: "query", required: false, schema: { type: "string" } },
           { name: "pagina", in: "query", required: true, description: "Página consultada", schema: { type: "integer", default: 1 } },
         ],
@@ -122,7 +123,7 @@ try {
   assert.equal(buscaViagem[0].parametros.find((p: any) => p.nome === "pagina").obrigatorio, true, "$ref resolvido");
 
   // receitas com 3 páginas: soma e para quando a página vem incompleta
-  const rec = JSON.parse((await json("consultar_receitas", { ano: 2025, orgaoSuperior: "25000", paginas: 5 })).texto);
+  const rec = JSON.parse((await json("consultar_receitas", { anoInicio: 2025, orgaoOrcamentario: "25000", paginas: 5 })).texto);
   assert.equal(rec.registros, 33);
   assert.equal(rec.totaisDestaConsulta.valorPrevistoAtualizado, 33_000_016.5);
   assert.equal(rec.totaisDestaConsulta.percentualRealizado, 75);
@@ -130,7 +131,7 @@ try {
   console.log("receitas:", rec.totaisDestaConsulta);
 
   // filtro não aceito pela especificação é ignorado com aviso
-  const rec2 = JSON.parse((await json("consultar_receitas", { ano: 2025, unidadeGestora: "170010" })).texto);
+  const rec2 = JSON.parse((await json("consultar_receitas", { anoInicio: 2025, unidadeGestora: "170010" })).texto);
   assert.match(rec2.aviso, /unidadeGestora/);
   assert.match(rec2.observacao, /pagina=2/);
 
@@ -141,7 +142,7 @@ try {
   // validações
   const faltando = await json("consultar_api", { caminho: "/api-de-dados/viagens", parametros: { pagina: 1 } });
   assert.ok(faltando.erro && /dataIdaDe/.test(faltando.texto));
-  const estranho = await json("consultar_api", { caminho: "/api-de-dados/receitas", parametros: { ano: 2025, pagina: 1, xpto: 1 } });
+  const estranho = await json("consultar_api", { caminho: "/api-de-dados/receitas", parametros: { anoInicio: 2025, anoFim: 2025, pagina: 1, xpto: 1 } });
   assert.ok(estranho.erro && /xpto/.test(estranho.texto));
   const inexistente = await json("consultar_api", { caminho: "/api-de-dados/viagem" });
   assert.ok(inexistente.erro && /Parecidos/.test(inexistente.texto));
