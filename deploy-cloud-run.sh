@@ -42,6 +42,16 @@ SEGREDO="${MCP_SEGREDO_URL:-$(openssl rand -hex 24)}"
 echo "Ativando os serviços necessários (pode levar 1–2 minutos na primeira vez)..."
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
 
+# Projetos novos: a conta de serviço padrão (usada pelo Cloud Build) vem sem permissão para montar a imagem.
+NUMERO="$(gcloud projects describe "$PROJETO" --format='value(projectNumber)')"
+CONTA_BUILD="${NUMERO}-compute@developer.gserviceaccount.com"
+echo "Dando permissão de build à conta $CONTA_BUILD..."
+gcloud projects add-iam-policy-binding "$PROJETO" \
+  --member="serviceAccount:${CONTA_BUILD}" --role="roles/run.builder" \
+  --condition=None --quiet >/dev/null
+echo "Aguardando a permissão propagar (30 s)..."
+sleep 30
+
 echo "Construindo e implantando..."
 gcloud run deploy "$SERVICO" \
   --source . \
